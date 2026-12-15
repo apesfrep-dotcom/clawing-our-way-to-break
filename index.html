@@ -244,7 +244,8 @@ const ALWAYS = {
  s40:"Had a late student",
  s41:"Told a coworker they\u2019re doing a great job",
  s42:"Saw a kid do something kind",
- s43:"Kid told a joke"
+ s43:"Kid told a joke",
+ s44:"Said something I never thought I\u2019d have to say (comment it!)"
 };
 // The rest of each card is filled from these
 const FILL = {
@@ -259,6 +260,8 @@ const FILL = {
  s25:"Answered a question I had just answered", s26:"Told a coworker “We’re almost there”", s27:"Counted the hours left",
  s28:"Changed my lesson plan on the fly", s29:"Opened a tab and forgot why"
 };
+// Squares that ask for a comment get their own hint in the comment box
+const ASK = { s44:"What did you have to say?" };
 const CENTER = "Made it to December";
 // Knitted title: one [ ] per line of knitting. Letters only, "_" is a space, s = white, g = gold
 const TITLE_WIDE  = [[["CLAWING","g"],["_","s"],["OUR","s"],["_","s"],["WAY","s"],["_","s"],["TO","s"],["_","s"],["BREAK","g"]]];
@@ -320,7 +323,7 @@ function tap(id){
 function changed(){ store.set("marks:"+round+":"+keyOf(me),[...marks]); dirty=true; render(); clearTimeout(saveT); saveT=setTimeout(save,700); }
 
 /* ---------- selected square ---------- */
-function openSheet(id){ if(open!==id){ $("note").value=""; $("noteMsg").textContent="Keep it kind, and no student names."; $("noteMsg").className="msg soft"; }
+function openSheet(id){ if(open!==id){ $("note").value=""; $("note").placeholder=ASK[id]||"Add a comment (optional)"; $("noteMsg").textContent="Keep it kind, and no student names."; $("noteMsg").className="msg soft"; }
  open=id; $("sheet").hidden=false; document.body.classList.add("sheet-open"); $("noteForm").hidden=!online; $("noteMsg").hidden=!online; render();
  const b=$("card").children[cells.indexOf(id)], lim=innerHeight-$("sheet").offsetHeight-8, r=b.getBoundingClientRect();
  if(r.bottom>lim) scrollBy({top:r.bottom-lim,behavior:calm?"auto":"smooth"}); }
