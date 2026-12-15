@@ -116,9 +116,13 @@ button.sq:active{transform:scale(.94)}
 .tally .meter{height:10px;border-radius:5px;background:repeating-linear-gradient(45deg,#F9DDE4 0 6px,#D21F47 6px 12px)}
 .acts button{border-radius:9px;transition:transform .12s}.acts button:active{transform:scale(.9)}
 .fx{position:fixed;left:0;top:0;z-index:7;pointer-events:none;will-change:transform,opacity}
-#flurry{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#flurry b{position:absolute;top:-16px;border-radius:50%;background:#fff;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(var(--dx),106vh)}}
+#flurry{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#flurry b{position:absolute;top:-40px;animation:fall linear infinite}
+#flurry i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;animation:sway ease-in-out infinite alternate}
+#flurry i.six{border-radius:0;background:var(--flake) center/contain no-repeat}
+main,.perch{position:relative;z-index:1}
+@keyframes fall{to{transform:translateY(calc(100vh + 80px))}}
+@keyframes sway{from{transform:translateX(-16px) rotate(-40deg)}to{transform:translateX(16px) rotate(50deg)}}
 @media(prefers-reduced-motion:reduce){.sq,.btn,.acts button{transition:none}#flurry{display:none}}
 @media(max-width:899px){
  .wrap{padding-left:7px;padding-right:7px}
@@ -493,7 +497,10 @@ function treat(b){ const r=b.getBoundingClientRect(), x=r.left+r.width/2, y=r.to
 // lights run down each winning row
 function ripple(){ if(calm) return; for(const l of wins()) l.forEach((i,k)=>{ const b=$("card").children[i]; b.animate([{transform:"none",filter:"brightness(1)"},{transform:"scale(1.1)",filter:"brightness(1.25)",zIndex:2},{transform:"none",filter:"brightness(1)"}],{duration:420,delay:200+k*110});
  const q=b.getBoundingClientRect(); fly(SPARK("#FFFFFF"),q.right-12,q.top+12,24,[{s:0,o:0,t:0},{s:1.2,r:45,o:1,t:.4},{s:0,r:110,o:0,t:1}],700,260+k*110); }); }
-if(!calm) $("flurry").append(...Array.from({length:18},(_,i)=>{ const b=document.createElement("b"), z=2+Math.random()*4, s=14+Math.random()*16; b.style.cssText="left:"+Math.random()*100+"%;width:"+z+"px;height:"+z+"px;opacity:"+(.25+Math.random()*.35)+";--dx:"+(Math.random()*80-40)+"px;animation-duration:"+s+"s;animation-delay:-"+Math.random()*s+"s"; return b; }));
+document.documentElement.style.setProperty("--flake",svgUrl(svg("40 40",'<g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none">'+[0,60,120,180,240,300].map(a=>'<path transform="rotate('+a+' 20 20)" d="M20 20V3M15.500 6.500l4.500 4.500 4.500-4.500"/>').join("")+'</g>')));
+// snowfall: near flakes are bigger, brighter and quicker than far ones
+if(!calm) $("flurry").append(...Array.from({length:innerWidth<700?46:110},(_,i)=>{ const near=Math.pow(Math.random(),1.6), six=i%4===0, z=six?11+near*11:3+near*6, s=19-near*9+Math.random()*3, b=document.createElement("b"), f=document.createElement("i");
+ b.style.cssText="left:"+Math.random()*100+"%;width:"+z+"px;height:"+z+"px;opacity:"+(.45+near*.45)+";animation-duration:"+s+"s;animation-delay:-"+Math.random()*s+"s"; f.style.cssText="animation-duration:"+(2.5+Math.random()*3)+"s;animation-delay:-"+Math.random()*5+"s"; if(six) f.className="six"; b.append(f); return b; }));
 
 /* ---------- celebrating ---------- */
 let toastT=0;
