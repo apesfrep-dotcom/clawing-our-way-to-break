@@ -263,8 +263,11 @@ const CENTER = "Made it to December";
 // Knitted title: one [ ] per line of knitting. Letters only, "_" is a space, s = white, g = gold
 const TITLE_WIDE  = [[["CLAWING","g"],["_","s"],["OUR","s"],["_","s"],["WAY","s"],["_","s"],["TO","s"],["_","s"],["BREAK","g"]]];
 const TITLE_PHONE = [[["CLAWING","g"],["_","s"],["OUR","s"]],[["WAY","s"],["_","s"],["TO","s"],["_","s"],["BREAK","g"]]];
+// Tapping is locked until this moment. Add ?practice to the link to try the game before then.
+const OPENS = "2026-12-16T07:00:00-07:00";
+const OPENS_LABEL = "Wednesday at 7:00 a.m.";
 // School hours he climbs during. He reaches the top at the very last time listed. (-07:00 is Colorado in winter)
-const CLIMB_HOURS = [["2026-12-16T08:00:00-07:00","2026-12-16T15:00:00-07:00"],["2026-12-17T08:00:00-07:00","2026-12-17T14:15:00-07:00"]];
+const CLIMB_HOURS = [["2026-12-16T07:00:00-07:00","2026-12-16T15:00:00-07:00"],["2026-12-17T08:00:00-07:00","2026-12-17T14:15:00-07:00"]];
 const CLIMB_TOP_LABEL = "Thursday at 2:15";
 const CLIMB_STOPS = [[.25,"Out of coffee"],[.5,"Halfway, allegedly"],[.75,"So close"]];
 /* ============ END EDIT ============ */
@@ -279,6 +282,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const online = SHEET_URL.startsWith("https://");
 const denver = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Denver"}).format(new Date()) >= "2026-12-16" ? "live" : "practice";
 
+const opensAt=new Date(OPENS).getTime(), locked=()=>Date.now()<opensAt && !(round==="practice" && new URLSearchParams(location.search).has("practice"));
 let me = "", round = denver(), marks = new Set(), cells = [], state = {players:[],notes:[]}, open = null, dirty = false, saving = false, saveT = 0, tallyAll = false, notesAll = false;
 
 /* ---------- card ---------- */
@@ -305,6 +309,7 @@ function drawCard(){
  $("score").textContent = marks.size===24 ? "Full card!" : plural(w,"bingo")+", "+plural(marks.size,"square");
 }
 function tap(id){
+ if(locked()){ cheer("Not yet! The game opens "+OPENS_LABEL); claw(); return; }
  const spot=$("card").children[cells.indexOf(id)];
  if(!marks.has(id)){ treat(spot); const before=wins().length; marks.add(id); changed();
   const now=wins().length;
@@ -345,12 +350,13 @@ async function pull(){ if(!online||!me||document.hidden||saving) return;
  try{ const j=await (await fetch(SHEET_URL+"?key="+encodeURIComponent(keyOf(me)))).json(); take(j); }catch(e){} }
 function take(j){ if(!j) return;
  if(j.round && j.round!==round){ round=j.round; state={players:[],notes:[]}; dirty=false; clearTimeout(saveT); if(me&&!$("game").hidden){ loadMarks(); open&&closeSheet(); send({action:"join",resume:true}); } }
- if(!j.ok) return; state=j;
+ if(!j.ok) return; if(locked()){ j.players=[]; j.notes=[]; } state=j;
  const mine=j.players.find(p=>p.key===keyOf(me));
  if(mine&&!dirty&&!saving&&!$("game").hidden){ marks=new Set(mine.marks.filter(m=>cells.includes(m))); store.set("marks:"+round+":"+keyOf(me),[...marks]); }
  if(!$("game").hidden) render(); }
-function loadMarks(){ marks=new Set((store.get("marks:"+round+":"+keyOf(me))||[]).filter(m=>cells.includes(m))); }
+function loadMarks(){ marks=new Set(locked()?[]:(store.get("marks:"+round+":"+keyOf(me))||[]).filter(m=>cells.includes(m))); }
 setInterval(pull,20000);
+{ const wait=opensAt-Date.now(); if(wait>0&&wait<2e9) setTimeout(()=>{ if(me&&!$("game").hidden){ loadMarks(); render(); cheer("The game is open!",true); pull(); } },wait+200+Math.random()*3000); }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pull(); else if(dirty&&online&&me){ try{ navigator.sendBeacon(SHEET_URL,JSON.stringify({action:"save",name:me,round,marks:[...marks],bingos:wins().length})); }catch(e){} } });
 
 /* ---------- joining ---------- */
@@ -377,7 +383,8 @@ function everyone(){ const k=keyOf(me), mine={key:k,name:me,marks:[...marks],bin
  const old=state.players.find(p=>p.key===k); if(old){ mine.first=old.first; mine.blackout=old.blackout; mine.name=old.name; }
  return [...state.players.filter(p=>p.key!==k),mine]; }
 function render(){
- drawCard(); $("practice").hidden=round!=="practice";
+ drawCard(); const shut=locked(); $("practice").hidden=round!=="practice"&&!shut;
+ $("practice").textContent=shut?"You're in! The game opens "+OPENS_LABEL+" Here's a sneak peek at your card.":"Practice round. Everything clears before the real game opens "+OPENS_LABEL;
  if(open){ $("shText").textContent=ALL[open]; const who=state.players.filter(p=>p.key!==keyOf(me)&&p.marks.includes(open)).map(p=>p.name).sort((a,b)=>a.localeCompare(b)), shown=who.slice(0,10), extra=who.length-shown.length; if(extra) shown.push(extra===1?"1 other":extra+" others");
   $("shCount").textContent= who.length ? (shown.length>1?"You, ":"You and ")+(shown.length>1?shown.slice(0,-1).join(", ")+", and ":"")+shown[shown.length-1]+"." : "You're the first. Congratulations?";
   $("shNotes").replaceChildren(...state.notes.filter(c=>c.square===open).slice(0,2).map(c=>{ const li=el("li"); li.append(el("b","",c.name+": "),document.createTextNode(c.text)); return li; })); }
