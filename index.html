@@ -87,6 +87,18 @@ body.sheet-open .wrap{padding-bottom:230px}
  .sq i{font-size:14px;bottom:4px}
 }
 
+/* ---- ticker and awards ---- */
+#ticker{position:sticky;top:0;z-index:4;display:flex;align-items:stretch;width:100%;height:38px;padding:0;border:0;background:#23131A;color:#fff;text-align:left;overflow:hidden;box-shadow:0 2px 8px rgba(40,0,15,.5)}
+#ticker>b{flex:none;display:grid;place-items:center;background:var(--gold);color:var(--ink);font-weight:800;font-size:16px;line-height:1;padding:0 12px}
+#tickWin{flex:1;min-width:0;overflow:hidden;display:block;align-self:center}
+#tickRun{display:inline-block;white-space:nowrap;font-size:18px;will-change:transform}
+#tickRun em{font-style:normal;padding-right:56px;position:relative}
+#tickRun em::after{content:"";position:absolute;right:18px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--paw) center/contain no-repeat}
+#awards li{display:grid;grid-template-columns:44px 1fr;gap:0 12px;align-items:center}
+#awards svg{width:44px;height:50px;display:block;grid-row:span 2}
+#awards h3{margin:0;font-weight:800;font-size:19px;line-height:1.15}
+#awards p{line-height:1.25;overflow-wrap:anywhere}
+#awards li.me{background:#FDEBC2;margin:0 -8px;padding:9px 8px}
 /* ---- finishing touches ---- */
 #card{background:var(--pine) var(--knit,none);padding:7px;gap:5px;border:9px solid transparent;border-radius:14px;
  background:linear-gradient(var(--pine),var(--pine)) padding-box,repeating-linear-gradient(45deg,#fff 0 9px,#D21F47 9px 18px) border-box;box-shadow:0 0 0 2px var(--berry-deep),0 10px 24px rgba(60,0,20,.45)}
@@ -178,6 +190,7 @@ body.sheet-open .wrap{padding-bottom:320px}
 </style>
 </head>
 <body>
+<button type="button" id="ticker" aria-label="Breaking news. Tap to pause."><b>Breaking news</b><span id="tickWin"><span id="tickRun"></span></span></button>
 <div id="flurry" aria-hidden="true"></div>
 <header><h1 aria-label="Clawing Our Way to Break"><canvas id="knit" aria-hidden="true"></canvas></h1><div class="perch"><button type="button" id="cat" aria-label="Our cougar mascot, clawing at the banner. Tap to make it claw.">
 <svg viewBox="0 0 474 660" aria-hidden="true">
@@ -208,6 +221,7 @@ body.sheet-open .wrap{padding-bottom:320px}
    <section id="tabBoard" aria-label="Staff board">
     <div id="board">
      <div class="panel"><h2>From the staff</h2><ul class="list" id="notes"></ul><button class="plain" id="moreNotes" hidden></button></div>
+     <div class="panel"><h2>Staff awards</h2><p class="soft">Titles change hands all day. Guard yours.</p><ul class="list" id="awards"></ul></div>
      <div class="panel"><h2 id="climbHead"></h2><p class="soft" id="climbSub"></p>
       <svg id="climb" viewBox="0 -30 340 266" role="img">
        <rect y="-30" width="340" height="266" rx="8" fill="#BFE3EE"/><circle cx="52" cy="46" r="17" fill="#FFE9B0"/>
@@ -296,6 +310,55 @@ const WISDOM = [
  "It's called a soft schedule.",
  "You're somebody's favorite teacher. Just saying."
 ];
+// Breaking news. {n} = names, {c} = how many, {c|one|many} = number plus the right word, {day} = today
+const NEWS = {
+ s30:"{n} got a surprise visit from Kerry or Whitney. Everyone acted natural.",
+ s31:"Grinchy teacher moments now at {c}. Hearts expected to grow by Friday.",
+ s32:"Someone was a little too cheerful near {n}. Cause unknown.",
+ s33:"Student papers mysteriously vanish in {c|room|rooms}. No further questions.",
+ s34:"{n} broke up a student candy smuggling ring.",
+ s35:"{c|eye roll|eye rolls} confirmed. Several more suspected.",
+ s37:"{n} heard \u201cWe can do this!\u201d and chose to believe it.",
+ s38:"Unscheduled Christmas concert breaks out near {n}.",
+ s39:"{n} found something questionable on the ground. Nobody is claiming it.",
+ s42:"Good news! {n} saw a student do something kind.",
+ s43:"{n} heard a student joke. It was about a chicken. It's always about a chicken.",
+ s44:"{n} said something they never thought they'd have to say. Check the comments.",
+ s45:"Crocs and socks confirmed by {n}. Fashion experts divided.",
+ s46:"{n} got free life advice from a student. Already considering it.",
+ s47:"{n} gave a teammate a high five. Morale rising.",
+ s9:"{n} heard meowing. Investigation ongoing.",
+ s1:"{n} drank cold coffee. Microwave unavailable for comment.",
+ s2:"{n} heard \u201cIs it break yet?\u201d The answer was still no.",
+ s3:"{n} heard \u201cIs the party today?\u201d Again.",
+ s4:"Glitter found near {n}. There was no glitter activity.",
+ s5:"{n} ate a cookie for breakfast. Officials unconcerned.",
+ s6:"{n} wore something festive. Judges are impressed.",
+ s7:"{n} hid candy from students. Location remains classified.",
+ s10:"{n} got a handmade card. Not crying, it's just glitter.",
+ s11:"{n} asked for quiet 10+ times. Quiet could not be reached for comment.",
+ s12:"Treats spotted in the lounge by {n}. Walking feet, please.",
+ s13:"{c|teacher|teachers} \u201cgraded\u201d during a movie. Great movie.",
+ s14:"{n} scrubbed a sticky desk. It is still sticky.",
+ s15:"{n} laughed until they teared up. Witnesses jealous.",
+ s16:"{n} forgot what day it is. It's {day}.",
+ s17:"{n} got called Mom or Dad. Answered anyway.",
+ s18:"{n} got a surprise hug. Ten out of ten.",
+ s19:"{n} got a \u201cquick question\u201d email. It was not quick.",
+ s20:"{n} had to say \u201cWe still have school.\u201d Crowd stunned.",
+ s21:"{n} thanked a custodian. Class act.",
+ s22:"{n} already planned a nap. Do not disturb.",
+ s23:"\u201cWalking feet!\u201d issued by {n}. Compliance pending.",
+ s24:"{n} heard \u201cI'm telling\u201d before 9 a.m. And they told.",
+ s25:"{n} answered a question they had just answered. Then answered it again.",
+ s26:"{n} says \u201cWe're almost there.\u201d Experts agree.",
+ s27:"{n} counted the hours left. Then counted again to be sure.",
+ s28:"{n} changed a lesson plan on the fly. Nobody noticed.",
+ s29:"{n} opened a tab and forgot why. Now has 46 tabs.",
+ s40:"{n} had a late student. The student brought snacks."
+};
+// Shown before there is enough real news
+const SLOW_NEWS = ["Cougar seen stretching near the banner. Refuses interviews.","Lounge treats situation developing.","Local glitter supply described as \u201cpermanent.\u201d","Copier asks for time off."];
 const CENTER = "Made it to December";
 // Knitted title: one [ ] per line of knitting. Letters only, "_" is a space, s = white, g = gold
 const TITLE_WIDE  = [[["CLAWING","g"],["_","s"],["OUR","s"],["_","s"],["WAY","s"],["_","s"],["TO","s"],["_","s"],["BREAK","g"]]];
@@ -392,10 +455,10 @@ function take(j){ if(!j) return;
  if(!j.ok) return; if(locked()){ j.players=[]; j.notes=[]; } state=j;
  const mine=j.players.find(p=>p.key===keyOf(me));
  if(mine&&!dirty&&!saving&&!$("game").hidden){ marks=new Set(mine.marks.filter(m=>cells.includes(m))); store.set("marks:"+round+":"+keyOf(me),[...marks]); }
- if(!$("game").hidden) render(); }
+ if(!$("game").hidden){ render(); if(!tickReal&&j.players.some(p=>p.marks.length)&&!tickHeld) runNews(); } }
 function loadMarks(){ marks=new Set(locked()?[]:(store.get("marks:"+round+":"+keyOf(me))||[]).filter(m=>cells.includes(m))); }
 setInterval(pull,20000);
-{ const wait=opensAt-Date.now(); if(wait>0&&wait<2e9) setTimeout(()=>{ if(me&&!$("game").hidden){ loadMarks(); render(); cheer("The game is open!",true); pull(); } },wait+200+Math.random()*3000); }
+{ const wait=opensAt-Date.now(); if(wait>0&&wait<2e9) setTimeout(()=>{ if(me&&!$("game").hidden){ loadMarks(); render(); cheer("The game is open!",true); runNews(); pull(); } },wait+200+Math.random()*3000); }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pull(); else if(dirty&&online&&me){ try{ navigator.sendBeacon(SHEET_URL,JSON.stringify({action:"save",name:me,round,marks:[...marks],bingos:wins().length})); }catch(e){} } });
 
 /* ---------- joining ---------- */
@@ -414,7 +477,7 @@ async function join(resume){ const n=$("name").value.replace(/[|]/g,"").replace(
  store.set("name",n); start(); }
 function start(){ cells=deal(me); const mine=state.players.find(p=>p.key===keyOf(me)); loadMarks();
  if(mine&&mine.marks.length) marks=new Set(mine.marks.filter(m=>cells.includes(m)));
- $("join").hidden=true; $("game").hidden=false; $("who").textContent=me; if(!online) sync("Saved on this device only"); render(); }
+ $("join").hidden=true; $("game").hidden=false; $("who").textContent=me; if(!online) sync("Saved on this device only"); render(); setTimeout(runNews,0); }
 
 /* ---------- staff board ---------- */
 function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
@@ -441,7 +504,7 @@ function render(){
 
  const t=Object.keys(ALL).map(id=>[id,all.filter(p=>p.marks.includes(id)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||ALL[a[0]].localeCompare(ALL[b[0]])), top=t.length?t[0][1]:1;
  $("tally").replaceChildren(...(t.length?(tallyAll?t:t.slice(0,8)).map(([id,n])=>{ const li=el("li"); li.append(el("span","",ALL[id]),el("em","",n)); const m=el("div","meter"); m.style.width=n/top*100+"%"; li.append(m); return li; }) : [el("li","soft","The most-marked squares show up here.")]));
- $("moreTally").hidden=t.length<=8; $("moreTally").textContent=tallyAll?"Show fewer":"Show all "+t.length;
+ drawAwards(all); $("moreTally").hidden=t.length<=8; $("moreTally").textContent=tallyAll?"Show fewer":"Show all "+t.length;
 
  $("moreNotes").hidden=state.notes.length<=4; $("moreNotes").textContent=notesAll?"Show fewer":"Show all "+state.notes.length+" comments";
  const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.f:null;
@@ -533,6 +596,47 @@ document.documentElement.style.setProperty("--flake",svgUrl(svg("40 40",'<g stro
 if(!calm) $("flurry").append(...Array.from({length:innerWidth<700?46:110},(_,i)=>{ const near=Math.pow(Math.random(),1.6), six=i%4===0, z=six?11+near*11:3+near*6, s=19-near*9+Math.random()*3, b=document.createElement("b"), f=document.createElement("i");
  b.style.cssText="left:"+Math.random()*100+"%;width:"+z+"px;height:"+z+"px;opacity:"+(.45+near*.45)+";animation-duration:"+s+"s;animation-delay:-"+Math.random()*s+"s"; f.style.cssText="animation-duration:"+(2.5+Math.random()*3)+"s;animation-delay:-"+Math.random()*5+"s"; if(six) f.className="six"; b.append(f); return b; }));
 
+/* ---------- staff awards ---------- */
+const QUIET=["s31","s33","s35","s13"];      // squares that never name names in the news or awards
+const ROSETTE=(c,body)=>svg("44 50",'<path d="M13 28l-5 20 8-4 5 6 3-18zM31 28l5 20-8-4-5 6-3-18z" fill="'+c+'" opacity=".75"/><circle cx="22" cy="19" r="18" fill="'+c+'"/><circle cx="22" cy="19" r="14.500" fill="none" stroke="#fff" stroke-width="1.500" stroke-dasharray="3 2.500"/>'+body);
+const ICONS={
+ over:ROSETTE("#C98A00",'<path d="M22 8l3.300 7 7.700.8-5.700 5.200 1.600 7.500-6.900-3.900-6.900 3.900 1.600-7.500-5.700-5.200 7.700-.8z" fill="#fff"/>'),
+ clown:ROSETTE("#D21F47",'<circle cx="22" cy="19" r="9.500" fill="#fff"/><path d="M16.500 19q5.500 8 11 0z" fill="#7F0B2B"/><path d="M17 16l3-1M27 16l-3-1" stroke="#7F0B2B" stroke-width="2" stroke-linecap="round"/>'),
+ talk:ROSETTE("#14695A",'<path d="M13 12h18v11H21l-5 5v-5h-3z" fill="#fff"/><path d="M16.500 16h11M16.500 19.500h7" stroke="#14695A" stroke-width="1.800" stroke-linecap="round"/>'),
+ wolf:ROSETTE("#2F6E86",'<path d="M13 11l5 4h8l5-4v10l-4 4-5 4-5-4-4-4z" fill="#fff"/><path d="M18 19l2.500 1.500M26 19l-2.500 1.500M20.500 25h3" stroke="#2F6E86" stroke-width="1.800" stroke-linecap="round"/>')};
+const list=n=>n.length<2?n.join(""):n.slice(0,-1).join(", ")+" and "+n[n.length-1];
+const some=(names,max)=>names.length<=max?list(names):names.slice(0,max).join(", ")+" and "+(names.length-max===1?"1 other":names.length-max+" others");
+function leaders(all,score){ let top=0, who=[]; for(const p of all){ const s=score(p); if(s>top){ top=s; who=[p]; } else if(s&&s===top) who.push(p); } return {top,who}; }
+const holders={};
+function drawAwards(all){
+ const by=(p,f)=>state.notes.filter(c=>keyOf(c.name)===p.key).reduce((s,c)=>s+f(c),0), solo={};
+ if(all.filter(p=>p.marks.length).length>2) for(const id of Object.keys(ALL)) if(!QUIET.includes(id)){ const w=all.filter(p=>p.marks.includes(id)); if(w.length===1) (solo[w[0].key]=solo[w[0].key]||[]).push(id); }
+ const rows=[
+  ["over","Overachiever",leaders(all,p=>p.marks.length),n=>plural(n,"square")+" marked","Mark a square to claim it."],
+  ["clown","Class Clown",leaders(all,p=>by(p,c=>c.laughs)),n=>plural(n,"laugh")+" on their comments","Get a \u{1F602} on a comment to claim it."],
+  ["talk","Most Likely to Talk During the Meeting",leaders(all,p=>by(p,()=>1)),n=>plural(n,"comment")+" and counting","Leave a comment to claim it."],
+  ["wolf","Lone Wolf",leaders(all,p=>(solo[p.key]||[]).length),(n,w)=>"The only one to mark \u201c"+ALL[solo[w[0].key][0]].replace(/ \(comment it!\)/,"").replace(/[\u201c\u201d]/g,"")+"\u201d","Mark a square nobody else has."]];
+ $("awards").replaceChildren(...rows.map(([k,title,{top,who},why,empty])=>{ const li=el("li"), mine=who.some(p=>p.key===keyOf(me)); if(mine) li.className="me"; li.innerHTML=ICONS[k];
+  const d=el("div"); d.append(el("h3","",title), el("p","", who.length? some(who.map(p=>p.name),2)+(who.length>1?" (tied)":"") : "Up for grabs"), el("p","soft", who.length? (k==="wolf"&&who.length>1?plural(top,"square")+" nobody else has":why(top,who)) : empty)); li.append(d);
+  if(holders[k]===false&&mine&&who.length===1&&k!=="over"&&!$("toast").textContent) cheer("You just took "+title+"!"); holders[k]=mine; return li; })); }
+
+/* ---------- breaking news ---------- */
+function newsList(){ const out=[], all=me&&!$("game").hidden?everyone():[];
+ for(const id of Object.keys(NEWS)){ if(!ALL[id]) continue; const who=all.filter(p=>p.marks.includes(id)); if(!who.length) continue;
+  out.push(NEWS[id].replace("{n}",()=>some(shuffle(who.map(p=>p.name),Math.random),2)).replace(/\{c(?:\|([^|}]+)\|([^}]+))?\}/,(m,a,b)=>who.length+(a?" "+(who.length===1?a:b):"")).replace("{day}",new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"America/Denver"}).format(new Date()))); }
+ for(const p of all) if(p.marks.length===24) out.push(p.name+" filled the whole card. Nap approved."); else if(p.bingos>1) out.push(p.name+" now has "+p.bingos+" bingos. Show-off.");
+ const picks=shuffle(out,Math.random).slice(0,9);
+ if(locked()) picks.unshift("The game opens "+OPENS_LABEL+" Cougar already in position.");
+ return picks.length<4?[...picks,...shuffle(SLOW_NEWS,Math.random).slice(0,4)]:picks; }
+let tickAnim=null, tickHeld=false, tickReal=0;
+function runNews(){ const run=$("tickRun"); clearTimeout(runNews.t); if(tickAnim){ tickAnim.onfinish=null; tickAnim.cancel(); }
+ if(calm){ run.textContent=newsList()[0]; runNews.t=setTimeout(runNews,9000); return; }
+ tickReal=everyone().reduce((s,p)=>s+p.marks.length,0);
+ run.replaceChildren(...newsList().map(h=>el("em","",h))); const w=run.offsetWidth, from=$("tickWin").offsetWidth;
+ tickAnim=run.animate([{transform:"translateX("+from+"px)"},{transform:"translateX("+-w+"px)"}],{duration:(w+from)/70*1000,easing:"linear"}); tickAnim.onfinish=runNews; if(tickHeld) tickAnim.pause(); }
+$("ticker").onclick=()=>{ if(!tickAnim) return; tickHeld=!tickHeld; tickHeld?tickAnim.pause():tickAnim.play(); $("ticker").setAttribute("aria-label",tickHeld?"Breaking news, paused. Tap to play.":"Breaking news. Tap to pause."); };
+document.documentElement.style.setProperty("--paw",svgUrl(TREATS[1])); runNews();
+
 /* ---------- easter eggs (shhh) ---------- */
 let sayings=[], sayT=0;
 function speak(){ if(!sayings.length) sayings=shuffle(WISDOM,Math.random); $("bubble").textContent=sayings.pop(); clearTimeout(sayT); sayT=setTimeout(()=>$("bubble").textContent="",3800); }
@@ -553,7 +657,7 @@ function freeze(spot){ if(calm) return; const b=spot.getBoundingClientRect(), x=
 const EGGS={ s9:()=>calm?cheer("Meow."):stroll(CAT,150,92,4300), s45:()=>{ if(!calm) stroll(CLOGS,165,95,4800); }, s1:freeze };
 // catch a snowflake
 const GLITTER=["Found glitter, no glitter activity today.","The glitter is spreading.","You'll still be finding this in May.","Please stop. The custodian knows."]; let caught=0;
-addEventListener("pointerup",e=>{ if(calm||e.target.closest("button,a,input,.panel,#card,#sheet")) return;
+addEventListener("pointerup",e=>{ if(calm||e.target.closest("button,a,input,.panel,#card,#sheet,#ticker")) return;
  let best=null, d=34; for(const f of $("flurry").children){ const b=f.firstChild.getBoundingClientRect(), q=Math.hypot(b.left+b.width/2-e.clientX,b.top+b.height/2-e.clientY); if(q<d){ d=q; best=f; } }
  if(!best) return; best.style.visibility="hidden"; setTimeout(()=>best.style.visibility="",6000);
  for(let i=0;i<26;i++){ const a=Math.random()*Math.PI*2, v=30+Math.random()*80; fly(SPARK(["#F4B223","#FFE3A0","#BFE3EE","#fff","#F28BA8","#7FE0C4"][i%6]),e.clientX,e.clientY,6+Math.random()*12,[{s:.3,o:1,t:0},{x:Math.cos(a)*v,y:Math.sin(a)*v,s:1,r:90,o:1,t:.35},{x:Math.cos(a)*v*1.2,y:Math.sin(a)*v+110,s:.4,r:300,o:0,t:1}],1200+Math.random()*700); }
