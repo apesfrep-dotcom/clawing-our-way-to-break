@@ -584,7 +584,7 @@ function climbSpot(total,now){
 function tickClock(){ const left=Math.max(0,SUMMIT-Date.now()), s=Math.floor(left/1000), d=Math.floor(s/86400), h=Math.floor(s/3600)%24, m=Math.floor(s/60)%60, parts=d?[[d,d===1?"day":"days"],[h,h===1?"hour":"hours"],[m,"min"]]:[[h,h===1?"hour":"hours"],[m,"min"],[s%60,"sec"]], c=$("clock"), key=left?parts.join():"done";
  if(c.dataset.k===key) return; c.dataset.k=key;
  if(!left){ c.replaceChildren(el("div","done","It's break!")); c.setAttribute("aria-label","It's break!"); return; }
- c.replaceChildren(el("p","","Students leave in"),...parts.map(([n,w])=>{ const b=el("div"); b.append(el("b","",n),el("small","",w)); return b; })); c.setAttribute("aria-label","Students leave in "+parts.map(x=>x.join(" ")).join(", ")); }
+ c.replaceChildren(el("p","","Winter break in"),...parts.map(([n,w])=>{ const b=el("div"); b.append(el("b","",n),el("small","",w)); return b; })); c.setAttribute("aria-label","Winter break in "+parts.map(x=>x.join(" ")).join(", ")); }
 tickClock(); setInterval(tickClock,1000);
 setInterval(()=>{ if(me&&!document.hidden&&!$("game").hidden) climbTo(climbSpot(everyone().reduce((s,p)=>s+p.marks.length,0),Date.now())); },30000);
 const way=$("way"), wayLen=way.getTotalLength(); let climbAt=0, climbRaf=0;
@@ -660,7 +660,7 @@ function newsList(){ const out=[], all=me&&!$("game").hidden?everyone():[];
  for(const p of all) if(p.marks.length===24) out.push(p.name+" filled the whole card. Nap approved."); else if(p.bingos>1) out.push(p.name+" now has "+p.bingos+" bingos. Show-off.");
  const picks=shuffle(out,Math.random).slice(0,9);
  const left=SUMMIT-Date.now(), hrs=Math.floor(left/36e5), mins=Math.max(1,Math.floor(left/6e4));
- const count=left<=0?"Students have left for break. Repeat: students have left for break.":(hrs?plural(hrs,"hour"):plural(mins,"minute"))+" until students leave for break. "+shuffle(["Not that anyone's counting.","Stay strong.","You've got this.","Hide the glitter.","Please remain calm."],Math.random)[0];
+ const count=left<=0?"Winter break has begun. Repeat: winter break has begun.":(hrs?plural(hrs,"hour"):plural(mins,"minute"))+" until winter break. "+shuffle(["Not that anyone's counting.","Stay strong.","You've got this.","Hide the glitter.","Please remain calm."],Math.random)[0];
  picks.unshift(count); if(picks.length>6) picks.splice(6,0,count);
  if(locked()) picks.unshift("The game opens "+OPENS_LABEL+" Cougar already in position.");
  return picks.length<4?[...picks,...shuffle(SLOW_NEWS,Math.random).slice(0,4)]:picks; }
