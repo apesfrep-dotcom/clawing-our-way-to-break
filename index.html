@@ -133,7 +133,7 @@ main.wrap{padding-top:8px}
 .sq::before{content:"";position:absolute;inset:3px;border:1.5px dashed #8FBECC;border-radius:5px;pointer-events:none}
 .sq[aria-pressed=true]{background:#14695A var(--knit,none);box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
 .sq[aria-pressed=true]::before{border-color:#F4B223}
-.sq.free{background:var(--berry) var(--knit,none)}
+.sq.free{background:var(--berry) var(--knit,none);cursor:pointer}
 .sq.free::before{border-color:#F3C3CF}
 .sq.win,.sq.free.win{background:var(--gold) var(--knit,none);box-shadow:0 2px 0 rgba(0,30,25,.45)}
 .sq.win::before{border-color:var(--berry)}
@@ -168,6 +168,12 @@ main,.perch{position:relative;z-index:1}
 .visit .pair{display:flex;align-items:flex-end;justify-content:center;gap:6px}
 .visit img{display:block;transform-origin:50% 100%;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 5px rgba(40,0,15,.5))}
 .visit p{position:relative;background:#fff;color:var(--ink);font-weight:800;font-size:22px;line-height:1.15;padding:9px 18px;border-radius:14px;margin-bottom:14px;box-shadow:0 4px 12px rgba(50,0,15,.45)}
+.pop .stage{position:relative;width:100%}
+.pop .stage.all{position:absolute;inset:0;height:auto!important}
+.pop:has(.all) p{margin-bottom:60px;z-index:1}.pop:has(.all) p::after{display:none}
+.pop p{max-width:min(88vw,440px);text-align:center;text-wrap:balance}
+.pic{position:absolute;bottom:0;display:grid;place-items:center;line-height:1;transform-origin:50% 90%;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 3px 4px rgba(40,0,15,.4))}
+.all .pic{bottom:auto;filter:none;transform-origin:50% 50%}
 .visit p::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-9px;border:solid transparent;border-width:12px 9px 0;border-top-color:#fff}
 .walker{position:fixed;left:0;z-index:6;pointer-events:none}
 .walker svg{display:block;overflow:visible}
@@ -325,6 +331,51 @@ const FILL = {
 };
 // Squares that ask for a comment get their own hint in the comment box
 const ASK = { s44:"What did you have to say?", s46:"What was the advice?" };
+// What pops up when a square is marked: [picture, line, move]. {day} = today
+// moves: peek drop slam spin shake swing roll stroll float rain five
+const POPS = {
+ free:["\u{1F389}","You made it! It was a long one.","rain"],
+ s31:["\u{1F49A}","Your heart grew one size. Maybe two.","slam"],
+ s32:["\u{1F31E}","Too bright. Too early.","peek"],
+ s33:["\u{1F4C4}","What papers?","rain"],
+ s34:["\u{1F36C}","Evidence. Must be eaten.","rain"],
+ s35:["\u{1F644}","We felt that from here.","roll"],
+ s37:["\u{1F4E3}","We can! Probably!","shake"],
+ s38:["\u{1F3B5}","Now it's in your head until January.","float"],
+ s39:["\u{1F50D}","Don't touch it. Don't smell it.","swing"],
+ s42:["\u{1F49B}","This is why we do it.","float"],
+ s43:["\u{1F414}","It was a chicken joke. It's always a chicken joke.","stroll"],
+ s44:["\u{1F633}","And yet, it had to be said.","peek"],
+ s46:["\u{1F989}","So wise. So short.","peek"],
+ s47:["\u{1F590}\uFE0F","Up high!","five"],
+ s2:["\u23F0","No. Ask again in four minutes.","shake"],
+ s3:["\u{1F388}","Not yet. Please sit down.","float"],
+ s4:["\u2728","It's on you now.","rain"],
+ s5:["\u{1F36A}","Breakfast of champions.","roll"],
+ s6:["\u{1F384}","Ten out of ten. No notes.","spin"],
+ s7:["\u{1F36B}","Nobody checks behind the dictionaries.","peek"],
+ s10:["\u{1F48C}","Straight to the fridge.","drop"],
+ s11:["\u{1F92B}","Maybe the 11th time's the charm.","peek"],
+ s12:["\u{1F369}","Act casual. Walk fast.","roll"],
+ s13:["\u{1F37F}","A+ for everyone.","rain"],
+ s14:["\u{1F9FD}","Still sticky. Always sticky.","swing"],
+ s15:["\u{1F602}","Worth the happy tears.","shake"],
+ s16:["\u{1F4C5}","It's {day}. We checked twice.","drop"],
+ s17:["\u{1F64B}","Yes, sweetie?","peek"],
+ s18:["\u{1F917}","Battery recharged.","slam"],
+ s19:["\u{1F4E7}","It has nine parts.","drop"],
+ s20:["\u{1F631}","The betrayal.","slam"],
+ s21:["\u{1F3C6}","The real MVPs.","drop"],
+ s22:["\u{1F634}","Shhh. It's on the calendar.","peek"],
+ s23:["\u{1F3C3}","Walking! WALKING!","stroll"],
+ s24:["\u{1F6A8}","Someone cut in line. More at 11.","shake"],
+ s25:["\u{1F501}","What page? Same page.","spin"],
+ s26:["\u{1F3C1}","Define \u201calmost.\u201d","swing"],
+ s27:["\u{1F9EE}","Carry the one\u2026 still too many.","drop"],
+ s28:["\u{1F3A9}","Nobody saw a thing.","peek"],
+ s29:["\u{1F4BB}","It'll come to you at 2 a.m.","swing"],
+ s40:["\u{1F422}","Fashionably late. With snacks.","stroll"]
+};
 // What the cougar says when you tap him
 const WISDOM = [
  "Is it 2:15 yet?",
@@ -429,9 +480,9 @@ const countFor = id => { const k=keyOf(me); let n=marks.has(id)?1:0; for(const p
 function drawCard(){
  const won=new Set(wins().flat()), box=$("card");
  if(!box.children.length || box.dataset.for!==keyOf(me)){ box.dataset.for=keyOf(me); box.replaceChildren(...cells.map((id,i)=>{
-   const b=document.createElement(id==="free"?"div":"button"); b.className="sq"+(id==="free"?" free":"");
+   const b=document.createElement("button"); b.className="sq"+(id==="free"?" free":"");
    const s=document.createElement("span"); s.textContent=id==="free"?CENTER:ALL[id]; b.append(s);
-   if(id!=="free"){ b.type="button"; b.append(document.createElement("i")); b.onclick=()=>tap(id); } return b; })); }
+   b.type="button"; if(id==="free") b.onclick=()=>{ treat(b); pop("free"); }; else { b.append(document.createElement("i")); b.onclick=()=>tap(id); } return b; })); }
  [...box.children].forEach((b,i)=>{ const id=cells[i]; b.classList.toggle("win",won.has(i)); if(id==="free") return;
    b.setAttribute("aria-pressed",marks.has(id)); b.classList.toggle("on-now",open===id);
    const n=countFor(id); const c=state.notes.filter(x=>x.square===id).length; b.lastChild.textContent = [marks.has(id)&&n>1?n+" of us":"", c?"\u{1F4AC}"+c:""].filter(Boolean).join(" "); b.lastChild.setAttribute("aria-label",b.lastChild.textContent.replace("\u{1F4AC}","comments: ")); });
@@ -447,7 +498,7 @@ function tap(id){
   if(marks.size===24) ripple(), cheer("Full card, "+me+"! Go home and take that nap.",true);
   else if(now>before) ripple(), cheer(before? "That's "+now+" bingos!" : "Bingo, "+me+"!",true); }
  openSheet(id);
- if(fresh&&EGGS[id]) EGGS[id](spot);
+ if(fresh) EGGS[id]?EGGS[id](spot):pop(id);
 }
 function changed(){ store.set("marks:"+round+":"+keyOf(me),[...marks]); dirty=true; render(); clearTimeout(saveT); saveT=setTimeout(save,700); }
 
@@ -702,6 +753,26 @@ function visit(){ const s=$("sheet"), room=document.createElement("div"), h=Math
  [...room.querySelectorAll("img")].forEach((g,i)=>{ const k=i?1:-1, f=(y,r,o)=>({transform:"translateY("+y+"%) rotate("+r+"deg)",offset:o,easing:"ease-in-out"});
   g.animate([f(106,0,0),f(58,0,.1),f(58,k*5,.18),f(58,-k*5,.26),f(0,0,.34),f(0,k*4,.46),f(0,-k*3,.58),f(0,k*3,.7),f(0,0,.82),f(106,0,.93),f(106,0,1)],{duration:T,delay:i*170,fill:"both"}).onfinish=i?done:null; });
  room.querySelector("p").animate([{opacity:0,transform:"scale(.4)",offset:0},{opacity:0,transform:"scale(.4)",offset:.34},{opacity:1,transform:"scale(1.08)",offset:.39},{opacity:1,transform:"none",offset:.42},{opacity:1,transform:"none",offset:.8},{opacity:0,transform:"scale(.6)",offset:.85},{opacity:0,transform:"scale(.6)",offset:1}],{duration:T,fill:"both"}); }
+// every other square has its own picture, line and move
+function pop(id){ const P=POPS[id]; if(!P) return; const [pic,text,move]=P, s=$("sheet"), z=Math.min(150,innerWidth*.31), H=z+100, room=document.createElement("div"), T=3400, W=innerWidth; document.querySelectorAll(".visit").forEach(v=>v.remove());
+ room.className="visit pop"; room.style.cssText="bottom:"+(s.hidden?0:s.offsetHeight-1)+"px;height:"+(innerHeight-(s.hidden?0:s.offsetHeight)-38)+"px";
+ const line=el("p","",text.replace("{day}",new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"America/Denver"}).format(new Date()))), stage=el("div","stage"); stage.style.height=z+12+"px"; room.append(line,stage); document.body.append(room);
+ const make=(size,x)=>{ const e=el("span","pic",pic); e.setAttribute("aria-hidden","true"); e.style.cssText="font-size:"+size*.82+"px;width:"+size+"px;height:"+size+"px;left:"+(x==null?"calc(50% - "+size/2+"px)":x+"px"); stage.append(e); return e; };
+ if(calm){ make(z); setTimeout(()=>room.remove(),T); return; }
+ const go=(e,f,o)=>e.animate(f,{duration:T,fill:"both",easing:"ease-in-out",...o}), tf=(o,v,x)=>({offset:o,transform:v,...x});
+ const IN={ peek:[tf(0,"translateY(115%)"),tf(.1,"translateY(58%)"),tf(.17,"translateY(58%) rotate(8deg)"),tf(.24,"translateY(58%) rotate(-8deg)"),tf(.32,"translateY(-6%)"),tf(.37,"none"),tf(.85,"none"),tf(.95,"translateY(115%)"),tf(1,"translateY(115%)")],
+  drop:[tf(0,"translateY(-"+(innerHeight*.7)+"px)"),tf(.16,"translateY(0) scale(1.12,.86)",{easing:"ease-out"}),tf(.23,"translateY(-26%)"),tf(.3,"translateY(0) scale(1.05,.95)"),tf(.35,"none"),tf(.85,"none"),tf(.96,"translateY(115%)"),tf(1,"translateY(115%)")],
+  slam:[tf(0,"scale(4)",{opacity:0}),tf(.13,"scale(.85)",{opacity:1}),tf(.19,"scale(1.15)"),tf(.25,"none"),tf(.4,"none"),tf(.48,"scale(1.14)"),tf(.55,"none"),tf(.63,"scale(1.14)"),tf(.7,"none"),tf(.86,"none",{opacity:1}),tf(.95,"scale(0)",{opacity:0}),tf(1,"scale(0)",{opacity:0})],
+  spin:[tf(0,"scale(0) rotate(-720deg)"),tf(.26,"scale(1.1) rotate(0deg)"),tf(.32,"none"),tf(.82,"none"),tf(.95,"scale(0) rotate(540deg)"),tf(1,"scale(0) rotate(540deg)")],
+  shake:[tf(0,"translateY(115%)"),tf(.12,"none"),...Array.from({length:14},(_,i)=>tf(.16+i*.045,"rotate("+(i%2?13:-13)+"deg)")),tf(.8,"none"),tf(.86,"none"),tf(.96,"translateY(115%)"),tf(1,"translateY(115%)")],
+  swing:[tf(0,"translateY(115%)"),tf(.12,"none"),tf(.25,"translateX(-34%) rotate(-18deg)"),tf(.4,"translateX(34%) rotate(18deg)"),tf(.55,"translateX(-34%) rotate(-18deg)"),tf(.7,"translateX(34%) rotate(18deg)"),tf(.82,"none"),tf(.95,"translateY(115%)"),tf(1,"translateY(115%)")],
+  roll:[tf(0,"translateX("+-(W/2+z)+"px) rotate(-720deg)"),tf(.3,"none"),tf(.72,"none"),tf(1,"translateX("+(W/2+z)+"px) rotate(720deg)")] };
+ if(IN[move]) go(make(z),IN[move]);
+ else if(move==="stroll"){ const n=26; go(make(z),Array.from({length:n+1},(_,i)=>tf(i/n,"translateX("+((W/2+z)*(1-2*i/n))+"px) translateY("+(i%2?-12:0)+"%) rotate("+(i%2?5:-5)+"deg)")),{easing:"linear"}); }
+ else if(move==="five"){ const a=make(z), b=make(z), side=k=>[tf(0,"translateX("+k*(W/2+z)+"px)"),tf(.22,"translateX("+k*46+"%) rotate("+-k*12+"deg)",{easing:"ease-in"}),tf(.27,"translateX("+k*36+"%)"),tf(.33,"translateX("+k*40+"%) rotate("+k*8+"deg)"),tf(.82,"translateX("+k*36+"%)"),tf(1,"translateX("+k*(W/2+z)+"px)")].map(f=>k<0?f:{...f,transform:f.transform+" scaleX(-1)"}); go(a,side(-1)); go(b,side(1)); const q=stage.getBoundingClientRect(); for(let i=0;i<10;i++){ const g=i/10*Math.PI*2; fly(SPARK("#FFE3A0"),W/2,q.top+z/2,26,[{s:0,o:0,t:0},{x:Math.cos(g)*60,y:Math.sin(g)*60,s:1,o:1,t:.4},{x:Math.cos(g)*105,y:Math.sin(g)*105,s:0,o:0,t:1}],700,T*.26); } }
+ else { const up=move==="float", n=up?11:20, far=room.offsetHeight+80; stage.classList.add("all"); for(let i=0;i<n;i++){ const size=30+Math.random()*(up?44:34), e=make(size,(i+Math.random()*.8)/n*(W-size)), sway=(Math.random()-.5)*90, turn=(Math.random()-.5)*(up?50:300); e.style[up?"bottom":"top"]="-80px"; const dir=up?-1:1; go(e,[tf(0,"none"),tf(.5,"translate("+sway+"px,"+dir*far*.5+"px) rotate("+turn/2+"deg)"),tf(1,"translate("+-sway*.3+"px,"+dir*(far+80)+"px) rotate("+turn+"deg)")],{easing:up?"ease-out":"linear",duration:T*(.5+Math.random()*.35),delay:Math.random()*700}); } }
+ const pops=[tf(0,"scale(.4)",{opacity:0}),tf(.15,"scale(.4)",{opacity:0}),tf(.21,"scale(1.08)",{opacity:1}),tf(.25,"none",{opacity:1}),tf(.9,"none",{opacity:1}),tf(.96,"scale(.6)",{opacity:0}),tf(1,"scale(.6)",{opacity:0})];
+ go(line,pops,{duration:T+400,easing:"linear"}).onfinish=()=>room.remove(); }
 const EGGS={ s30:visit, s9:()=>calm?cheer("Meow."):stroll(CAT,150,92,4300), s45:()=>{ if(!calm) stroll(CLOGS,165,95,4800); }, s1:freeze };
 // catch a snowflake
 const GLITTER=["Found glitter, no glitter activity today.","The glitter is spreading.","You'll still be finding this in May.","Please stop. The custodian knows."]; let caught=0;
