@@ -228,8 +228,8 @@ body.sheet-open .wrap{padding-bottom:320px}
   <h2>Two days left. Might as well make it a game.</h2>
   <p>When a square happens to you, tap it. Your card runs Wednesday and Thursday, and it's all on the honor system.</p>
   <form id="joinForm">
-   <label for="name">First name or nickname</label>
-   <input id="name" type="text" maxlength="20" autocomplete="given-name" required>
+   <label for="name">Last name only</label>
+   <input id="name" type="text" maxlength="20" autocomplete="family-name" required>
    <div id="joinErr" class="err" role="alert"></div>
    <button class="btn" id="joinBtn">Get my card</button>
    <button type="button" class="btn" id="resumeBtn" hidden></button>
@@ -496,10 +496,10 @@ async function join(resume){ const n=$("name").value.replace(/[|]/g,"").replace(
   let r=await send({action:"join",resume}); if(r&&r.error==="round") r=await send({action:"join",resume});
   $("joinBtn").disabled=$("resumeBtn").disabled=false; $("joinBtn").textContent="Get my card";
   if(!r||!r.ok){ const er=r&&r.error;
-   if(er==="taken"){ $("joinErr").textContent="Someone is already playing as "+n+". If that's not you, add a last initial."; $("resumeBtn").textContent="That's me, open my card"; $("resumeBtn").hidden=false; }
-   else $("joinErr").textContent= er==="blocked" ? "Let's keep it staff-lounge friendly. Try a different name." : "Couldn't reach the staff board. Check your connection and try again.";
+   if(er==="taken"){ $("joinErr").textContent="Someone is already playing as "+n+". If you share a last name, add your first initial, like J. "+n+"."; $("resumeBtn").textContent="That's me, open my card"; $("resumeBtn").hidden=false; }
+   else $("joinErr").textContent= er==="blocked" ? "The language filter stopped that one. If it really is your name, sorry! Try a nickname." : "Couldn't reach the staff board. Check your connection and try again.";
    me=""; return; } }
- store.set("name",n); start(); }
+ store.set("lastname",n); start(); }
 function start(){ cells=deal(me); const mine=state.players.find(p=>p.key===keyOf(me)); loadMarks();
  if(mine&&mine.marks.length) marks=new Set(mine.marks.filter(m=>cells.includes(m)));
  $("join").hidden=true; $("game").hidden=false; $("bar").hidden=false; $("who").textContent=me; if(!online) sync("Saved on this device only"); render(); setTimeout(runNews,0); }
@@ -710,7 +710,7 @@ $("cat").onclick=()=>{ claw(); speak(); }; setTimeout(claw,900);
 
 let rz=0, lastW=0; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ const w=document.documentElement.clientWidth; if(w===lastW) return; lastW=w; header(); if(me&&!$("game").hidden) render(); },120); });
 lastW=document.documentElement.clientWidth; texture(); header();
-const saved=store.get("name"); if(saved){ me=saved; start(); if(online) send({action:"join",resume:true}).then(()=>{ const m=state.players.find(p=>p.key===keyOf(me)); const local=store.get("marks:"+round+":"+keyOf(me))||[]; if(m&&!m.marks.length&&local.length){ loadMarks(); changed(); } }); }
+const saved=store.get("lastname"); if(saved){ me=saved; start(); if(online) send({action:"join",resume:true}).then(()=>{ const m=state.players.find(p=>p.key===keyOf(me)); const local=store.get("marks:"+round+":"+keyOf(me))||[]; if(m&&!m.marks.length&&local.length){ loadMarks(); changed(); } }); }
 </script>
 </body>
 </html>
