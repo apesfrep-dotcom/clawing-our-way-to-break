@@ -446,12 +446,10 @@ const NEWS = {
  s40:"{n} had a late student. The student brought snacks."
 };
 // Shown before there is enough real news
-// The running joke: one of these is in every pass of the ticker. {c} = how many people are playing
+// The running joke: one of these shows up in about one of every four passes of the ticker. {c} = how many people are playing
 const MEETING = [
  "Rumor: principals cancel the meeting. Staff refuses to fact-check.",
- "Developing: principals may cancel the meeting. Source: wishful thinking.",
  "Petition to cancel the meeting now at {c}. Still accepting signatures.",
- "Principals cancel the meeting, says everyone, hopefully.",
  "Experts agree the meeting could have been an email. Principals yet to comment."
 ];
 const SLOW_NEWS = ["Lounge treats situation developing.","Copier asks for time off."];
@@ -731,7 +729,7 @@ function newsList(){ const out=[], all=me&&!$("game").hidden?everyone():[];
  const left=SUMMIT-Date.now(), hrs=Math.floor(left/36e5), mins=Math.max(1,Math.floor(left/6e4));
  const count=left<=0?"The last bell has rung. Repeat: the last bell has rung.":(hrs?plural(hrs,"hour"):plural(mins,"minute"))+" until the last bell. "+shuffle(["Not that anyone's counting.","Stay strong.","You've got this.","Hide the glitter.","Please remain calm."],Math.random)[0];
  picks.unshift(count); if(picks.length>6) picks.splice(6,0,count);
- picks.splice(Math.min(2,picks.length),0,shuffle(MEETING,Math.random)[0].replace("{c}",plural(Math.max(1,all.filter(p=>p.marks.length).length),"signature")));
+ if(Math.random()<.25) picks.splice(Math.min(2,picks.length),0,shuffle(MEETING,Math.random)[0].replace("{c}",plural(Math.max(1,all.filter(p=>p.marks.length).length),"signature")));
  if(locked()) picks.unshift("The game opens "+OPENS_LABEL+" Cougar already in position.");
  return picks.length<4?[...picks,...shuffle(SLOW_NEWS,Math.random).slice(0,4)]:picks; }
 let tickAnim=null, tickHeld=false, tickReal=0;
