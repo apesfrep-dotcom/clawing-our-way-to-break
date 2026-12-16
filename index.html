@@ -475,7 +475,7 @@ const online = SHEET_URL.startsWith("https://");
 const denver = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Denver"}).format(new Date()) >= "2026-12-16" ? "live" : "practice";
 
 const opensAt=new Date(OPENS).getTime(), locked=()=>Date.now()<opensAt && !(round==="practice" && new URLSearchParams(location.search).has("practice"));
-let me = "", round = denver(), marks = new Set(), cells = [], state = {players:[],notes:[]}, open = null, dirty = false, saving = false, saveT = 0, tallyAll = false, notesAll = false;
+let me = "", round = denver(), marks = new Set(), cells = [], state = {players:[],notes:[]}, open = null, dirty = false, saving = false, saveT = 0, tallyAll = false, notesAll = false, lastChange = 0, lastSaved = 0;
 
 /* ---------- card ---------- */
 function rng(str){ let h=1779033703; for(const c of str){ h=Math.imul(h^c.charCodeAt(0),3432918353); h=h<<13|h>>>19; }
@@ -511,7 +511,7 @@ function tap(id){
  openSheet(id);
  if(fresh) EGGS[id]?EGGS[id](spot):pop(id);
 }
-function changed(){ store.set("marks:"+round+":"+keyOf(me),[...marks]); dirty=true; render(); clearTimeout(saveT); saveT=setTimeout(save,700); }
+function changed(){ lastChange=Date.now(); store.set("marks:"+round+":"+keyOf(me),[...marks]); dirty=true; render(); clearTimeout(saveT); saveT=setTimeout(save,700); }
 
 /* ---------- selected square ---------- */
 function openSheet(id){ if(open!==id){ $("note").value=""; $("note").placeholder=ASK[id]||"Add a comment (optional)"; $("noteMsg").textContent="Keep it kind, and no student names."; $("noteMsg").className="msg soft"; }
@@ -532,21 +532,23 @@ $("noteForm").onsubmit=async e=>{ e.preventDefault(); const text=$("note").value
 function say(t,bad){ $("noteMsg").textContent=t; $("noteMsg").className="msg "+(bad?"err":"soft"); }
 
 /* ---------- talking to the Sheet ---------- */
-async function send(body){ if(!online) return null;
- try{ const r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:me,round,...body})}); const j=await r.json(); take(j); return j; }catch(e){ return null; } }
+async function send(body){ if(!online) return null; const t0=Date.now();
+ try{ const r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:me,round,...body})}); const j=await r.json(); take(j,t0,true); return j; }catch(e){ return null; } }
 async function save(){ if(!online||!me) return; if(saving) return; saving=true; dirty=false; sync("Saving…");
  const r=await send({action:"save",marks:[...marks],bingos:wins().length}); saving=false;
- if(r&&r.ok){ if(dirty) save(); else sync("Saved"); }
+ if(r&&r.ok){ lastSaved=Date.now(); if(dirty) save(); else sync("Saved"); }
  else if(r&&r.error==="round"){ /* take() has moved us to the new round */ }
  else { dirty=true; sync("Not saved yet, retrying"); clearTimeout(saveT); saveT=setTimeout(save,6000); } }
 function sync(t){ $("sync").textContent=t; }
-async function pull(){ if(!online||!me||document.hidden||saving) return;
- try{ const j=await (await fetch(SHEET_URL+"?key="+encodeURIComponent(keyOf(me)))).json(); take(j); }catch(e){} }
-function take(j){ if(!j) return;
+async function pull(){ if(!online||!me||document.hidden||saving) return; const t0=Date.now();
+ try{ const j=await (await fetch(SHEET_URL+"?key="+encodeURIComponent(keyOf(me)))).json(); take(j,t0,false); }catch(e){} }
+// An answer from the Sheet may be older than what was just tapped here (it was asked for before the tap,
+// or the Sheet handed back a copy up to 10 seconds old). Only a newer answer may change this card's marks.
+function take(j,t0=0,fresh=false){ if(!j) return;
  if(j.round && j.round!==round){ round=j.round; state={players:[],notes:[]}; dirty=false; clearTimeout(saveT); if(me&&!$("game").hidden){ loadMarks(); open&&closeSheet(); send({action:"join",resume:true}); } }
  if(!j.ok) return; if(locked()){ j.players=[]; j.notes=[]; } state=j;
  const mine=j.players.find(p=>p.key===keyOf(me));
- if(mine&&!dirty&&!saving&&!$("game").hidden){ marks=new Set(mine.marks.filter(m=>cells.includes(m))); store.set("marks:"+round+":"+keyOf(me),[...marks]); }
+ if(mine&&!dirty&&!saving&&!$("game").hidden&&t0>=lastChange&&(fresh||t0-Math.max(lastChange,lastSaved)>12000)){ marks=new Set(mine.marks.filter(m=>cells.includes(m))); store.set("marks:"+round+":"+keyOf(me),[...marks]); }
  if(!$("game").hidden){ render(); if(!tickReal&&j.players.some(p=>p.marks.length)&&!tickHeld) runNews(); } }
 function loadMarks(){ marks=new Set(locked()?[]:(store.get("marks:"+round+":"+keyOf(me))||[]).filter(m=>cells.includes(m))); }
 setInterval(pull,20000);
